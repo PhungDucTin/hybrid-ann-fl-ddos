@@ -1,0 +1,28 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+env/
+venv/
+
+# Build folders
+build/
+dist/
+*.egg-info/
+
+# Logs
+logs/
+*.log
+
+# Ignore dataset folder
+dataset/
+
+# OS / IDE files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
