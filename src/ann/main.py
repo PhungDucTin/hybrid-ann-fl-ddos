@@ -8,9 +8,8 @@ parent_dir = os.path.dirname(current_dir)
 sys.path.insert(0, parent_dir)
 
 try:
-    # Thử import trực tiếp từ các file trong cùng thư mục
     from preprocess_data import CICIDSPreprocessor
-    from ann_model import create_and_train_ann
+    from ann_model import create_and_train_ann, create_and_train_ann_fast  # THÊM PHIÊN BẢN NHANH
     from evaluate_ann import ANNEvaluator
     print("✅ Đã import modules thành công!")
 except ImportError as e:
@@ -22,7 +21,7 @@ def main():
     
     # Bước 1: Tiền xử lý dữ liệu
     print("\n1. Đang tiền xử lý dữ liệu...")
-    preprocessor = CICIDSPreprocessor(sample_size=5000000)
+    preprocessor = CICIDSPreprocessor(sample_size=100000)  # GIẢM SAMPLE SIZE
     
     try:
         # Tìm đường dẫn dataset
@@ -30,7 +29,6 @@ def main():
         if not os.path.exists(csv_folder_path):
             csv_folder_path = "../csv-01-12"
         if not os.path.exists(csv_folder_path):
-            # Nếu không tìm thấy, hỏi người dùng
             csv_folder_path = input("Nhập đường dẫn đến thư mục csv-01-12: ")
         
         print(f"Đang sử dụng dataset từ: {csv_folder_path}")
@@ -49,12 +47,33 @@ def main():
         print(f"❌ Lỗi khi tiền xử lý dữ liệu: {e}")
         return
     
-    # Bước 2: Huấn luyện mô hình ANN
+    # Bước 2: Huấn luyện mô hình ANN - HỎI NGƯỜI DÙNG CHỌN CHẾ ĐỘ
     print("\n2. Đang huấn luyện mô hình ANN...")
+    print("Chọn chế độ huấn luyện:")
+    print("1 - Nhanh (recommended)")
+    print("2 - Siêu nhanh (cho testing)")
+    print("3 - Đầy đủ (chậm hơn)")
+    
     try:
-        ann, history, test_loss, test_accuracy = create_and_train_ann(
-            X_train, X_val, X_test, y_train, y_val, y_test
-        )
+        choice = input("Nhập lựa chọn (1, 2, hoặc 3): ").strip()
+        
+        if choice == "2":
+            print("🚀 Chế độ SIÊU NHANH - cho testing")
+            ann, history, test_loss, test_accuracy = create_and_train_ann_fast(
+                X_train, X_val, X_test, y_train, y_val, y_test
+            )
+        elif choice == "3":
+            print("🐢 Chế độ ĐẦY ĐỦ - có thể lâu")
+            from ann_model import ANNModel
+            ann = ANNModel(X_train.shape[1], len(np.unique(y_train)))
+            ann.build_model(hidden_layers=[256, 128, 64], dropout_rate=0.4)
+            history = ann.train_model(X_train, y_train, X_val, y_val, epochs=100, batch_size=128)
+            test_loss, test_accuracy = ann.evaluate_model(X_test, y_test)
+        else:
+            print("⚡ Chế độ NHANH - cân bằng tốc độ và chất lượng")
+            ann, history, test_loss, test_accuracy = create_and_train_ann(
+                X_train, X_val, X_test, y_train, y_val, y_test
+            )
         
         # Lưu mô hình
         ann.save_model('intrusion_detection_ann.h5')
