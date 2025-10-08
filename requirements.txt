@@ -1,0 +1,11 @@
+tensorflow==2.15.0 - Tương thích tốt với Python 3.13
+
+numpy==1.26.4 - Phiên bản ổn định cuối cùng của numpy 1.x
+
+pandas==2.2.2 - Hỗ trợ tốt cho xử lý dữ liệu lớn
+
+scikit-learn==1.4.2 - Phiên bản mới nhất ổn định
+
+matplotlib==3.8.0 - Tương thích Python 3.13
+
+seaborn - Không cần chỉ định phiên bản
