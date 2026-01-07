@@ -1,0 +1,9 @@
+# Tên tệp: client_config.yaml
+
+client: 
+  server_address: "127.0.0.1:8080" 
+  
+  # === SỬA LỖI TINH CHỈNH (Giảm xuống 1 epoch) ===
+  epochs: 1 
+  
+  batch_size: 512
